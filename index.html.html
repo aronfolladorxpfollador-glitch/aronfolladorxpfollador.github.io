@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Duck patos </title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(145deg, #1a472a 0%, #0e2a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', 'VT323', monospace;
+            touch-action: none;
+        }
+
+        /* Pantalla de menú */
+        .menu-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .menu-card {
+            background: #2c2b1f;
+            border-radius: 50px;
+            padding: 25px 20px;
+            text-align: center;
+            width: 90%;
+            max-width: 350px;
+            border: 3px solid #e6c468;
+            box-shadow: 0 10px 25px black;
+        }
+
+        .menu-card h1 {
+            font-size: 2.5rem;
+            margin: 0 0 5px;
+            color: #ffde9c;
+            text-shadow: 3px 3px 0 #6a4a1a;
+        }
+
+        .menu-btn {
+            background: #e0b05c;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 12px;
+            margin: 10px 0;
+            width: 100%;
+            border-radius: 60px;
+            font-family: monospace;
+            box-shadow: 0 4px 0 #7a5c2c;
+            transition: 0.05s linear;
+            touch-action: manipulation;
+            cursor: pointer;
+        }
+        .menu-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #7a5c2c;
+        }
+
+        .difficulty-row {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .diff-btn {
+            flex: 1;
+            background: #3a3a28;
+            color: #ffeaac;
+            border: none;
+            padding: 10px 0;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 3px 0 #1f1f10;
+            transition: 0.05s linear;
+        }
+        .diff-btn.active {
+            background: #dba246;
+            color: #1f2a0a;
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #7a5c2c;
+        }
+
+        .highscore-box {
+            background: #1f2a0e;
+            border-radius: 40px;
+            padding: 10px;
+            margin: 15px 0;
+            color: #ffefb0;
+            font-size: 1.2rem;
+        }
+
+        .reset-score {
+            background: #5a3c1a;
+            font-size: 0.8rem;
+            margin-top: 6px;
+            padding: 5px 12px;
+            border-radius: 30px;
+            border: none;
+            color: white;
+        }
+
+        /* Pantalla del juego - RESPONSIVA */
+        .game-screen {
+            display: none;
+            background: #2b2b1f;
+            border-radius: 35px;
+            padding: 12px;
+            border: 1px solid #c0b87a;
+            width: 98%;
+            max-width: 100%;
+            margin: 5px;
+        }
+
+        .canvas-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #1a1a0f;
+            border-radius: 20px;
+            padding: 5px;
+        }
+
+        canvas {
+            display: block;
+            border-radius: 16px;
+            box-shadow: 0 0 0 4px #5a4a2e;
+            background: #7ec8e0;
+            cursor: crosshair;
+            touch-action: none;
+            width: 100%;
+            height: auto;
+        }
+
+        .info-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: #1f2a0e;
+            padding: 10px 12px;
+            border-radius: 50px;
+            margin-top: 12px;
+            color: #ffefb0;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .info-item {
+            background: #000000aa;
+            padding: 5px 12px;
+            border-radius: 40px;
+            white-space: nowrap;
+        }
+
+        button {
+            background: #d6b85a;
+            border: none;
+            font-family: monospace;
+            font-weight: bold;
+            padding: 8px 14px;
+            border-radius: 40px;
+            touch-action: manipulation;
+            font-size: 0.85rem;
+        }
+
+        .small-note {
+            font-size: 0.65rem;
+            text-align: center;
+            margin-top: 8px;
+            color: #ffffc2;
+            background: #2f3a1eaa;
+            border-radius: 20px;
+            padding: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .info-panel { font-size: 0.7rem; gap: 5px; padding: 6px 8px; }
+            .info-item { padding: 3px 8px; }
+            .menu-btn { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- MENÚ PRINCIPAL -->
+<div id="menuScreen" class="menu-screen">
+    <div class="menu-card">
+        <h1>cazeria de patos🦆 </h1>
+        <div style="color:#c0c080; margin-bottom:15px;">🔫 TOCA LOS PATOS</div>
+        <button id="playButton" class="menu-btn">🎮 JUGAR</button>
+
+        <div class="difficulty-row">
+            <button id="diffEasy" class="diff-btn">🐣 FÁCIL</button>
+            <button id="diffMedium" class="diff-btn active">⚡ MEDIO</button>
+            <button id="diffHard" class="diff-btn">🔥 DIFÍCIL</button>
+        </div>
+
+        <div class="highscore-box">
+            🏆 MÁXIMO: <span id="highScoreDisplay">0</span>
+            <button id="resetHighscoreBtn" class="reset-score">🗑️ REINICIAR</button>
+        </div>
+        <div style="font-size:0.7rem;">💥 ¡DISPARARLES!</div>
+    </div>
+</div>
+
+<!-- PANTALLA DE JUEGO -->
+<div id="gameScreen" class="game-screen">
+    <div class="canvas-container">
+        <canvas id="gameCanvas"></canvas>
+    </div>
+    <div class="info-panel">
+        <div class="info-item">🎯 <span id="currentScore">0</span></div>
+        <div class="info-item">🔫 <span id="shotsCount">0</span></div>
+        <div class="info-item">⚡ <span id="difficultyName">MEDIO</span></div>
+        <div class="info-item" id="gameMessage">🦆 LISTO!</div>
+        <button id="menuButton">🏠 MENÚ</button>
+    </div>
+    <div class="small-note">
+        💥 TOCA DIRECTO SOBRE EL PATO cuak cuak
+    </div>
+</div>
+
+<script>
+    (function(){
+        // Elementos DOM
+        const menuScreen = document.getElementById('menuScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const playBtn = document.getElementById('playButton');
+        const menuBtn = document.getElementById('menuButton');
+        const resetHighBtn = document.getElementById('resetHighscoreBtn');
+        const highScoreSpan = document.getElementById('highScoreDisplay');
+        
+        const diffEasy = document.getElementById('diffEasy');
+        const diffMedium = document.getElementById('diffMedium');
+        const diffHard = document.getElementById('diffHard');
+        
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let W = 0, H = 0;
+        
+        // Ajuste de tamaño del canvas
+        function resizeCanvas() {
+            const container = document.querySelector('.canvas-container');
+            if (container) {
+                const maxWidth = Math.min(window.innerWidth - 30, 1000);
+                const aspectRatio = 16 / 10;
+                W = maxWidth;
+                H = Math.floor(W / 1.64);
+                if (H > window.innerHeight - 150) {
+                    H = window.innerHeight - 150;
+                    W = Math.floor(H * 1.64);
+                }
+                canvas.width = W;
+                canvas.height = H;
+                canvas.style.width = W + 'px';
+                canvas.style.height = H + 'px';
+            }
+        }
+        
+        // Variables del juego
+        let ducks = [];          // patos activos (vivos)
+        let fallingDucks = [];   // patos en animación de caída
+        let score = 0;
+        let shots = 0;
+        let gameActive = false;
+        let animationId = null;
+        let spawnInterval = null;
+        
+        let currentDifficulty = 'MEDIUM';
+        let progressiveBonus = 0;
+        let killsForSpeed = 0;
+        
+        let highScore = 0;
+        
+        // Audio
+        let audioCtx = null;
+        
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+        
+        function createNoiseBuffer(ctx) {
+            const bufferSize = 4096;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+            noise.loop = true;
+            return noise;
+        }
+        
+        function playShootSound() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => shootSound());
+            } else {
+                shootSound();
+            }
+        }
+        
+        function shootSound() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const noise = createNoiseBuffer(audioCtx);
+            const masterGain = audioCtx.createGain();
+            if (noise) {
+                const noiseGain = audioCtx.createGain();
+                noise.connect(noiseGain);
+                noiseGain.connect(masterGain);
+                noiseGain.gain.setValueAtTime(0.7, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+                noise.start();
+                noise.stop(now + 0.28);
+            }
+            const osc = audioCtx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(60, now + 0.07);
+            const oscGain = audioCtx.createGain();
+            osc.connect(oscGain);
+            oscGain.connect(masterGain);
+            oscGain.gain.setValueAtTime(0.45, now);
+            oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+            masterGain.connect(audioCtx.destination);
+            masterGain.gain.setValueAtTime(0.5, now);
+            masterGain.gain.exponentialRampToValueAtTime(0.00001, now + 0.4);
+            osc.start();
+            osc.stop(now + 0.12);
+            
+            const click = audioCtx.createOscillator();
+            const clickGain = audioCtx.createGain();
+            click.type = 'sine';
+            click.frequency.value = 2800;
+            click.connect(clickGain);
+            clickGain.connect(audioCtx.destination);
+            clickGain.gain.setValueAtTime(0.18, now);
+            clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+            click.start();
+            click.stop(now + 0.05);
+        }
+        
+        function playHitSound() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const ping = audioCtx.createOscillator();
+            const pingGain = audioCtx.createGain();
+            ping.type = 'sine';
+            ping.frequency.value = 880;
+            ping.connect(pingGain);
+            pingGain.connect(audioCtx.destination);
+            pingGain.gain.setValueAtTime(0.22, now);
+            pingGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+            ping.start();
+            ping.stop(now + 0.2);
+        }
+        
+        // Clase Pato normal (volador)
+        class Duck {
+            constructor(x, y, vx, vy) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.active = true;
+                this.wing = 0;
+                this.radius = Math.min(35, Math.max(25, H / 18));
+            }
+            update() {
+                if (!this.active) return;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.wing = (this.wing + 0.25) % (Math.PI * 2);
+                // Eliminar si sale de los límites
+                if (this.x + 60 < 0 || this.x - 60 > W || this.y + 60 < 0 || this.y - 60 > H) {
+                    this.active = false;
+                }
+                if (this.y + 35 < 0) this.active = false;
+            }
+            draw(ctx) {
+                if (!this.active) return;
+                const flap = Math.sin(this.wing) * 0.6 + 0.5;
+                const scale = Math.min(1.2, Math.max(0.8, H / 450));
+                ctx.save();
+                const dir = this.vx > 0 ? 1 : -1;
+                ctx.translate(this.x, this.y);
+                if (dir === -1) ctx.scale(-1, 1);
+                ctx.scale(scale, scale);
+                // Cuerpo
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 20, 14, 0, 0, Math.PI*2);
+                ctx.fillStyle = '#8B5A2B';
+                ctx.fill();
+                ctx.strokeStyle = '#5D3A1A';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                // Cabeza
+                ctx.beginPath();
+                ctx.arc(20, -9, 11, 0, Math.PI*2);
+                ctx.fillStyle = '#5E7A3C';
+                ctx.fill();
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(25, -12, 2.2, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(26.5, -13, 0.8, 0, Math.PI*2);
+                ctx.fill();
+                // Pico
+                ctx.beginPath();
+                ctx.moveTo(30, -9);
+                ctx.lineTo(38, -6);
+                ctx.lineTo(30, -4);
+                ctx.fillStyle = '#E67300';
+                ctx.fill();
+                // Ala con animación
+                ctx.beginPath();
+                ctx.moveTo(-7, 3);
+                ctx.quadraticCurveTo(-2, -8 + (flap * 6), 9, -2);
+                ctx.fillStyle = '#B97F44';
+                ctx.fill();
+                ctx.restore();
+            }
+            isHit(tx, ty) {
+                const dx = tx - this.x;
+                const dy = ty - this.y;
+                return Math.hypot(dx, dy) < this.radius;
+            }
+        }
+        
+        // Clase para el pato en CAÍDA (animación)
+        class FallingDuck {
+            constructor(x, y, vx, vy) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx * 0.5;  // conserva algo de inercia horizontal
+                this.vy = vy + 4.5;   // fuerza de caída inicial
+                this.gravity = 0.6;
+                this.rotation = 0;
+                this.rotSpeed = (Math.random() - 0.5) * 0.25;
+                this.active = true;
+                this.life = true;
+                this.radius = Math.min(35, Math.max(25, H / 18));
+                // tiempo de vida en frames (caída hasta desaparecer)
+                this.ttl = 90; 
+            }
+            update() {
+                if (!this.active) return;
+                this.vx *= 0.98;  // rozamiento del aire
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.rotation += this.rotSpeed;
+                this.ttl--;
+                // Si sale de la pantalla o se acaba el tiempo
+                if (this.y > H + 100 || this.x < -100 || this.x > W + 100 || this.ttl <= 0) {
+                    this.active = false;
+                }
+            }
+            draw(ctx) {
+                if (!this.active) return;
+                const scale = Math.min(1.2, Math.max(0.8, H / 450));
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.scale(scale, scale);
+                // dibujar pato "desplumado" o invertido para simular caída
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 20, 14, 0, 0, Math.PI*2);
+                ctx.fillStyle = '#6B4A2B';
+                ctx.fill();
+                ctx.fillStyle = '#A55A2A';
+                ctx.beginPath();
+                ctx.ellipse(0, -2, 16, 10, 0, 0, Math.PI*2);
+                ctx.fill();
+                // Cabeza caída
+                ctx.beginPath();
+                ctx.arc(20, -8, 10, 0, Math.PI*2);
+                ctx.fillStyle = '#4A5A2C';
+                ctx.fill();
+                // Ojos en X (efecto KO)
+                ctx.beginPath();
+                ctx.moveTo(23, -12);
+                ctx.lineTo(27, -9);
+                ctx.moveTo(27, -12);
+                ctx.lineTo(23, -9);
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                // Pico medio abierto
+                ctx.beginPath();
+                ctx.moveTo(28, -8);
+                ctx.lineTo(36, -6);
+                ctx.lineTo(28, -5);
+                ctx.fillStyle = '#C05000';
+                ctx.fill();
+                // plumas sueltas
+                ctx.fillStyle = '#A87B3A';
+                ctx.beginPath();
+                ctx.moveTo(-8, 5);
+                ctx.lineTo(-14, 2);
+                ctx.lineTo(-6, 1);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        
+        // Velocidad base según dificultad
+        function getBaseSpeed() {
+            let diffBonus = 0;
+            if (currentDifficulty === 'EASY') diffBonus = 0;
+            else if (currentDifficulty === 'MEDIUM') diffBonus = 0.9;
+            else diffBonus = 1.9;
+            return 1.8 + diffBonus + progressiveBonus;
+        }
+        
+        function spawnDuck() {
+            const fromLeft = Math.random() > 0.5;
+            let x, vx, y, vy;
+            let spd = getBaseSpeed() + Math.random() * 1.2;
+            spd = Math.min(spd, 7.5);
+            if (fromLeft) {
+                x = -40;
+                vx = spd;
+            } else {
+                x = W + 40;
+                vx = -spd;
+            }
+            y = 50 + Math.random() * (H - 120);
+            vy = (Math.random() * 1.6 + 0.6) * (Math.random() > 0.5 ? 1 : -1);
+            if (Math.abs(vy) < 0.5) vy = vy > 0 ? 0.7 : -0.7;
+            ducks.push(new Duck(x, y, vx, vy));
+        }
+        
+        function updateUI() {
+            document.getElementById('currentScore').innerText = score;
+            document.getElementById('shotsCount').innerText = shots;
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('duckHuntHigh_App', highScore);
+                highScoreSpan.innerText = highScore;
+            }
+        }
+        
+        // Disparo: crea la animación de caída y elimina al pato original
+        function shootAt(touchX, touchY) {
+            if (!gameActive) return;
+            playShootSound();
+            shots++;
+            updateUI();
+            let hitDuck = false;
+            
+            // Buscar pato alcanzado
+            for (let i = 0; i < ducks.length; i++) {
+                if (ducks[i].active && ducks[i].isHit(touchX, touchY)) {
+                    hitDuck = true;
+                    const hitDuckObj = ducks[i];
+                    // Crear pato en caída con la posición y velocidad actual
+                    const falling = new FallingDuck(
+                        hitDuckObj.x, 
+                        hitDuckObj.y, 
+                        hitDuckObj.vx, 
+                        hitDuckObj.vy
+                    );
+                    fallingDucks.push(falling);
+                    // Eliminar pato volador
+                    ducks.splice(i, 1);
+                    
+                    // Puntuación
+                    score++;
+                    killsForSpeed++;
+                    
+                    // Aumento de velocidad progresivo
+                    if (killsForSpeed >= 2) {
+                        killsForSpeed = 0;
+                        progressiveBonus = Math.min(progressiveBonus + 0.45, 4.0);
+                        for (let d of ducks) {
+                            if (d.active) {
+                                let dir = d.vx > 0 ? 1 : -1;
+                                let newSpd = Math.abs(d.vx) + 0.4;
+                                if (newSpd > 7.8) newSpd = 7.5;
+                                d.vx = dir * newSpd;
+                                if (d.vy > 0) d.vy += 0.1;
+                                else d.vy -= 0.1;
+                                d.vy = Math.min(Math.max(d.vy, -3.8), 3.8);
+                            }
+                        }
+                        document.getElementById('gameMessage').innerHTML = "⚡ VELOCIDAD +";
+                        setTimeout(() => { if(gameActive) document.getElementById('gameMessage').innerHTML = "🦆 DISPARA!"; }, 900);
+                    } else {
+                        playHitSound();
+                        document.getElementById('gameMessage').innerHTML = "💥 PATO CAYENDO!";
+                        setTimeout(() => { if(gameActive) document.getElementById('gameMessage').innerHTML = "🔫 TOCA!"; }, 500);
+                    }
+                    updateUI();
+                    break;
+                }
+            }
+            
+            if (!hitDuck) {
+                document.getElementById('gameMessage').innerHTML = "❌ FALLÓ";
+                setTimeout(() => { if(gameActive) document.getElementById('gameMessage').innerHTML = "🎯 APUNTA AL PATO"; }, 500);
+            }
+            
+            // Si no quedan patos voladores, generar más
+            if (ducks.length === 0 && gameActive) {
+                for(let i=0; i<2; i++) spawnDuck();
+            }
+        }
+        
+        // Mira tácil
+        let touchPos = { x: W/2 || 100, y: H/2 || 100 };
+        
+        function updateTouchCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+                e.preventDefault();
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            let canvasX = (clientX - rect.left) * scaleX;
+            let canvasY = (clientY - rect.top) * scaleY;
+            canvasX = Math.min(Math.max(0, canvasX), W);
+            canvasY = Math.min(Math.max(0, canvasY), H);
+            touchPos = { x: canvasX, y: canvasY };
+        }
+        
+        canvas.addEventListener('touchmove', (e) => { updateTouchCoords(e); e.preventDefault(); });
+        canvas.addEventListener('mousemove', (e) => { updateTouchCoords(e); });
+        
+        function drawCrosshair() {
+            if (!gameActive) return;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(touchPos.x-14, touchPos.y);
+            ctx.lineTo(touchPos.x-6, touchPos.y);
+            ctx.moveTo(touchPos.x+6, touchPos.y);
+            ctx.lineTo(touchPos.x+14, touchPos.y);
+            ctx.moveTo(touchPos.x, touchPos.y-14);
+            ctx.lineTo(touchPos.x, touchPos.y-6);
+            ctx.moveTo(touchPos.x, touchPos.y+6);
+            ctx.lineTo(touchPos.x, touchPos.y+14);
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(touchPos.x, touchPos.y, 10, 0, Math.PI*2);
+            ctx.strokeStyle = '#ffffaa';
+            ctx.setLineDash([4,6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(touchPos.x, touchPos.y, 5, 0, Math.PI*2);
+            ctx.fillStyle = '#ff5555aa';
+            ctx.fill();
+            ctx.restore();
+        }
+        
+        function drawBackground() {
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, "#bae1ff");
+            grad.addColorStop(1, "#90caf9");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+            // Colinas
+            ctx.fillStyle = '#6f9e6b';
+            ctx.beginPath();
+            ctx.moveTo(0, H-70);
+            ctx.bezierCurveTo(100, H-120, 300, H-60, 500, H-95);
+            ctx.lineTo(W, H-110);
+            ctx.lineTo(W, H);
+            ctx.lineTo(0, H);
+            ctx.fill();
+            ctx.fillStyle = '#9bbb70';
+            ctx.beginPath();
+            ctx.moveTo(0, H-45);
+            ctx.bezierCurveTo(200, H-80, 400, H-35, 600, H-70);
+            ctx.lineTo(W, H-80);
+            ctx.lineTo(W, H);
+            ctx.lineTo(0, H);
+            ctx.fill();
+            // Sol
+            ctx.fillStyle = '#FFE484';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(W-50, 50, 30, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = '#FFD966';
+            ctx.beginPath();
+            ctx.arc(W-50, 50, 24, 0, Math.PI*2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+        
+        function gameUpdate() {
+            if (!gameActive) return;
+            // Actualizar patos voladores
+            for (let i = 0; i < ducks.length; i++) {
+                ducks[i].update();
+                if (!ducks[i].active) {
+                    ducks.splice(i,1);
+                    i--;
+                }
+            }
+            // Actualizar patos en caída
+            for (let i = 0; i < fallingDucks.length; i++) {
+                fallingDucks[i].update();
+                if (!fallingDucks[i].active) {
+                    fallingDucks.splice(i,1);
+                    i--;
+                }
+            }
+            // Si no hay patos voladores, reponerlos
+            if (ducks.length === 0 && gameActive) {
+                for(let i=0;i<2;i++) spawnDuck();
+            }
+        }
+        
+        function drawGame() {
+            drawBackground();
+            // dibujar patos voladores
+            for (let d of ducks) d.draw(ctx);
+            // dibujar patos cayendo (efecto visual extra)
+            for (let f of fallingDucks) f.draw(ctx);
+            drawCrosshair();
+            // Texto de bonus velocidad
+            ctx.font = `bold ${Math.max(12, Math.floor(H/35))}px monospace`;
+            ctx.fillStyle = '#2d2b17';
+            ctx.fillText(`⚡ VEL +${progressiveBonus.toFixed(1)}`, 10, 30);
+            ctx.fillStyle = '#ffffcc';
+            ctx.fillText(`⚡ VEL +${progressiveBonus.toFixed(1)}`, 8, 28);
+        }
+        
+        function gameLoop() {
+            if (!gameActive) return;
+            gameUpdate();
+            drawGame();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+        
+        function stopGame() {
+            gameActive = false;
+            if (spawnInterval) clearInterval(spawnInterval);
+            if (animationId) cancelAnimationFrame(animationId);
+            ducks = [];
+            fallingDucks = [];
+        }
+        
+        function startGame(difficulty) {
+            stopGame();
+            currentDifficulty = difficulty;
+            let diffName = {EASY:'FÁCIL', MEDIUM:'MEDIO', HARD:'DIFÍCIL'}[difficulty];
+            document.getElementById('difficultyName').innerText = diffName;
+            score = 0;
+            shots = 0;
+            killsForSpeed = 0;
+            progressiveBonus = 0;
+            ducks = [];
+            fallingDucks = [];
+            updateUI();
+            
+            let saved = localStorage.getItem('duckHuntHigh_App');
+            highScore = saved ? parseInt(saved) : 0;
+            highScoreSpan.innerText = highScore;
+            
+            resizeCanvas();
+            gameActive = true;
+            for(let i=0;i<3;i++) spawnDuck();
+            spawnInterval = setInterval(() => {
+                if (gameActive && ducks.filter(d=>d.active).length < 5) spawnDuck();
+            }, 1500);
+            animationId = requestAnimationFrame(gameLoop);
+            document.getElementById('gameMessage').innerHTML = "🦆 ¡A CACERÍA!";
+        }
+        
+        // Eventos de disparo táctil / ratón
+        function handleCanvasTap(e) {
+            if (!gameActive) return;
+            e.preventDefault();
+            initAudio();
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            let canvasX = (clientX - rect.left) * scaleX;
+            let canvasY = (clientY - rect.top) * scaleY;
+            canvasX = Math.min(Math.max(0, canvasX), W);
+            canvasY = Math.min(Math.max(0, canvasY), H);
+            shootAt(canvasX, canvasY);
+        }
+        
+        canvas.addEventListener('touchstart', handleCanvasTap, { passive: false });
+        canvas.addEventListener('click', handleCanvasTap);
+        
+        // Botones de interfaz
+        function setActiveDiff() {
+            diffEasy.classList.remove('active');
+            diffMedium.classList.remove('active');
+            diffHard.classList.remove('active');
+            if (currentDifficulty === 'EASY') diffEasy.classList.add('active');
+            else if (currentDifficulty === 'MEDIUM') diffMedium.classList.add('active');
+            else diffHard.classList.add('active');
+        }
+        
+        diffEasy.onclick = () => { currentDifficulty = 'EASY'; setActiveDiff(); };
+        diffMedium.onclick = () => { currentDifficulty = 'MEDIUM'; setActiveDiff(); };
+        diffHard.onclick = () => { currentDifficulty = 'HARD'; setActiveDiff(); };
+        
+        playBtn.onclick = () => {
+            initAudio();
+            menuScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            setTimeout(() => {
+                resizeCanvas();
+                startGame(currentDifficulty);
+            }, 50);
+        };
+        
+        menuBtn.onclick = () => {
+            stopGame();
+            gameScreen.style.display = 'none';
+            menuScreen.style.display = 'flex';
+            gameActive = false;
+        };
+        
+        resetHighBtn.onclick = () => {
+            highScore = 0;
+            localStorage.setItem('duckHuntHigh_App', 0);
+            highScoreSpan.innerText = '0';
+        };
+        
+        window.addEventListener('resize', () => {
+            if (gameActive) {
+                resizeCanvas();
+            }
+        });
+        
+        let storedHigh = localStorage.getItem('duckHuntHigh_App');
+        if (storedHigh) highScore = parseInt(storedHigh);
+        highScoreSpan.innerText = highScore;
+        setActiveDiff();
+        resizeCanvas();
+    })();
+</script>
+</body>
+</html>
